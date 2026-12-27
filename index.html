@@ -1,0 +1,180 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09070b">
+<title>Operação Coração</title>
+<style>
+:root{--red:#ff3157;--pink:#ff8ca1;--bg:#09070b;--panel:#171018}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#32101d 0%,#120b13 48%,#070609 100%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100svh;display:grid;place-items:center;padding:14px}
+#app{width:min(100%,900px);border:1px solid #6f2338;border-radius:22px;overflow:hidden;background:#0d0a10;box-shadow:0 20px 70px #000b,0 0 35px #ff174422}
+header{display:flex;justify-content:space-between;align-items:center;padding:13px 17px;background:#160d15;border-bottom:1px solid #482033;gap:12px}
+.logo{font-weight:900;letter-spacing:2px;color:#ff617d;font-size:13px}
+.stats{font-size:12px;color:#f6cbd4;display:flex;gap:13px}
+main{padding:clamp(14px,3vw,26px)}
+.screen{display:none}.screen.active{display:block}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(30px,7vw,54px);line-height:1.02;margin-bottom:12px}
+h2{font-size:clamp(23px,5vw,34px)}
+.accent{color:var(--red);text-shadow:0 0 18px #ff315766}
+.muted{color:#c7b4bd;line-height:1.6}
+button{border:0;border-radius:12px;padding:13px 20px;font-weight:850;font-size:15px;color:white;background:linear-gradient(135deg,#ff4568,#c70d39);box-shadow:0 7px 22px #ff174433;cursor:pointer;touch-action:manipulation}
+button.secondary{background:#21151e;border:1px solid #783047;box-shadow:none}
+button:active{transform:scale(.97)}
+.hero{padding:clamp(18px,5vw,42px) 10px;text-align:center}
+.heartmark{font-size:54px;color:#ff3157;filter:drop-shadow(0 0 15px #ff3157);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.13);filter:drop-shadow(0 0 26px #ff3157)}}
+.panel{background:linear-gradient(145deg,#21121d,#120d15);border:1px solid #63243b;border-radius:16px;padding:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+#gameWrap{position:relative}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#120d18;border:1px solid #713047;border-radius:14px;image-rendering:pixelated;touch-action:none}
+.hud{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#f4cbd5;padding:10px 2px}
+.progress{height:8px;background:#38202d;border-radius:99px;overflow:hidden;margin:5px 0 13px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#ff3157,#ff9aaa);transition:width .25s}
+.controls{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:5px;justify-content:center;margin:12px auto 0}
+.controls button{padding:0;font-size:20px;border-radius:10px;background:#291722;border:1px solid #763047;box-shadow:none}
+.controls button:nth-child(1){grid-column:2;grid-row:1}
+.controls button:nth-child(2){grid-column:1;grid-row:2}
+.controls button:nth-child(3){grid-column:2;grid-row:2}
+.controls button:nth-child(4){grid-column:3;grid-row:2}
+.small{font-size:12px;color:#bdaab4;text-align:center;margin:9px 0 0}
+.choice{display:grid;gap:10px;margin-top:18px}
+.choice button{width:100%;text-align:left;background:#21151e;border:1px solid #733047;box-shadow:none}
+.choice button:hover{border-color:#ff5574}
+#toast{min-height:22px;color:#ff9bad;font-size:13px;text-align:center;margin-top:8px}
+.final{min-height:330px;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#4b1023,#160b16 58%,#0d0a10);border:1px solid #8e2c48;border-radius:16px;padding:25px}
+.final .big{font-size:70px;animation:pulse 1.3s infinite}
+#yesBtn{font-size:18px;padding:16px 30px}
+#noBtn{position:relative;background:#21151e;border:1px solid #914057;box-shadow:none}
+footer{padding:12px;text-align:center;font-size:11px;color:#8e7b86;border-top:1px solid #2c1a27}
+@media(min-width:650px){.gamegrid{display:grid;grid-template-columns:1fr 190px;gap:16px;align-items:start}.controls{margin-top:35px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="logo">♥ OPERAÇÃO CORAÇÃO</div><div class="stats"><span>MISSÃO 01</span><span id="topHearts">♥ 0/3</span></div></header>
+<main>
+<section id="start" class="screen active">
+ <div class="hero">
+  <div class="heartmark">♥</div>
+  <div class="logo">UMA MISSÃO FOI DESBLOQUEADA</div>
+  <h1>OPERAÇÃO<br><span class="accent">CORAÇÃO</span></h1>
+  <p class="muted">Existe uma pessoa que preparou uma aventura especialmente para você.<br>Seu objetivo? Descobrir o que vem no final.</p>
+  <button id="startBtn">INICIAR MISSÃO ▶</button>
+ </div>
+ <div class="panel"><strong>OBJETIVO PRINCIPAL</strong><p class="muted" style="margin:7px 0 0">Explore o cenário, encontre os 3 corações e desbloqueie a surpresa final.</p></div>
+</section>
+
+<section id="game" class="screen">
+ <h2>Encontre os <span class="accent">3 corações</span></h2>
+ <p class="muted">Use as setas para andar. No celular, use os controles abaixo. Chegue perto dos corações para coletá-los.</p>
+ <div class="progress"><div id="bar"></div></div>
+ <div class="gamegrid">
+  <div id="gameWrap">
+   <div class="hud"><span id="missionText">Corações encontrados: 0/3</span><span>WASD / SETAS</span></div>
+   <canvas id="gameCanvas" width="800" height="450" aria-label="Jogo de coletar corações"></canvas>
+  </div>
+  <div><div class="panel"><strong>DIÁRIO DA MISSÃO</strong><p class="muted" id="diary" style="font-size:13px;margin:9px 0 0">A aventura começou. Boa sorte!</p></div>
+   <div class="controls" aria-label="Controles do jogo">
+    <button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+   </div><p class="small">Também funciona com teclado.</p>
+  </div>
+ </div>
+ <div id="toast"></div>
+</section>
+
+<section id="quiz" class="screen">
+ <div class="logo">FASE 02 · ACESSO RESTRITO</div>
+ <h2>Uma pergunta importante...</h2>
+ <p class="muted">Qual dessas recompensas parece mais interessante?</p>
+ <div class="choice">
+  <button data-answer="A">A) Mais uma fase secreta 🎮</button>
+  <button data-answer="B">B) Uma surpresa inesperada ✨</button>
+  <button data-answer="C">C) Descobrir quem preparou tudo isso ❤️</button>
+ </div>
+ <p class="small">Dica: não existe resposta errada.</p>
+</section>
+
+<section id="reveal" class="screen">
+ <div class="final">
+  <div>
+   <div class="big">♥</div>
+   <div class="logo">MISSÃO CONCLUÍDA</div>
+   <h1>Você desbloqueou<br><span class="accent">a recompensa!</span></h1>
+   <p class="muted">A verdade é que eu preparei tudo isso porque queria te fazer uma pergunta...</p>
+   <button id="showProposal">VER SURPRESA FINAL ✨</button>
+  </div>
+ </div>
+</section>
+
+<section id="proposal" class="screen">
+ <div class="final">
+  <div>
+   <div class="big">❤️</div>
+   <div class="logo">ÚLTIMA FASE · A MAIS IMPORTANTE</div>
+   <h2>Tenho uma pergunta pra você...</h2>
+   <h1 class="accent">Você aceita namorar comigo?</h1>
+   <p class="muted">Prometo que essa missão é só o começo de muitas histórias bonitas. ❤️</p>
+   <div class="row" style="justify-content:center">
+    <button id="yesBtn">SIM! ❤️</button>
+    <button id="noBtn">NÃO 🙈</button>
+   </div>
+   <p class="small">Escolha com carinho. (Mas o NÃO é meio tímido.)</p>
+  </div>
+ </div>
+</section>
+
+<section id="accepted" class="screen">
+ <div class="final">
+  <div><div class="big">💖</div><div class="logo">CONQUISTA LENDÁRIA DESBLOQUEADA</div>
+   <h1 class="accent">EU SABIA! 🥹</h1>
+   <h2>Agora é oficial!</h2>
+   <p class="muted">Obrigada por aceitar viver essa aventura comigo. Que seja o começo de algo muito especial para nós. ❤️</p>
+   <div class="logo">FIM DA MISSÃO · INÍCIO DA NOSSA HISTÓRIA</div>
+  </div>
+ </div>
+</section>
+</main>
+<footer>FEITO COM CARINHO · UMA MISSÃO NADA ALEATÓRIA ♥</footer>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+function screen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$('#'+id).classList.add('active')}
+$('#startBtn').onclick=()=>{screen('game');initGame()};
+const canvas=$('#gameCanvas'),ctx=canvas.getContext('2d');
+let player, hearts, collected, keys={}, raf, last=0;
+const walls=[{x:0,y:0,w:800,h:18},{x:0,y:432,w:800,h:18},{x:0,y:0,w:18,h:450},{x:782,y:0,w:18,h:450},
+{x:175,y:90,w:18,h:175},{x:330,y:180,w:18,h:190},{x:500,y:60,w:18,h:170},{x:610,y:270,w:18,h:160},
+{x:80,y:320,w:160,h:18},{x:390,y:80,w:100,h:18},{x:570,y:190,w:150,h:18}];
+function initGame(){cancelAnimationFrame(raf);player={x:65,y:65,r:13,speed:3.1};hearts=[{x:270,y:110},{x:690,y:105},{x:430,y:375}];collected=0;keys={};$('#bar').style.width='0%';$('#missionText').textContent='Corações encontrados: 0/3';$('#topHearts').textContent='♥ 0/3';$('#diary').textContent='A aventura começou. Encontre os três corações!';last=0;raf=requestAnimationFrame(loop)}
+function drawHeart(x,y,size){ctx.save();ctx.translate(x,y);ctx.scale(size/18,size/18);ctx.fillStyle='#ff4267';ctx.shadowColor='#ff3157';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-22,-7,-12,-20,0,-10);ctx.bezierCurveTo(12,-20,22,-7,0,7);ctx.fill();ctx.restore()}
+function loop(t){const dt=Math.min((t-last)/16.67||1,2);last=t;
+ let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);if(dx&&dy){dx*=.707;dy*=.707}
+ let nx=player.x+dx*player.speed*dt,ny=player.y+dy*player.speed*dt;
+ const blocked=(x,y)=>walls.some(w=>x+player.r>w.x&&x-player.r<w.x+w.w&&y+player.r>w.y&&y-player.r<w.y+w.h);
+ if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;
+ ctx.clearRect(0,0,800,450);
+ ctx.fillStyle='#15101c';ctx.fillRect(0,0,800,450);
+ ctx.strokeStyle='#281a2c';ctx.lineWidth=1;for(let x=20;x<800;x+=40){ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x,432);ctx.stroke()}for(let y=20;y<450;y+=40){ctx.beginPath();ctx.moveTo(18,y);ctx.lineTo(782,y);ctx.stroke()}
+ walls.forEach(w=>{ctx.fillStyle='#4b2439';ctx.fillRect(w.x,w.y,w.w,w.h);ctx.strokeStyle='#a33b5a';ctx.strokeRect(w.x,w.y,w.w,w.h)});
+ hearts.forEach((h,i)=>{if(!h.got){drawHeart(h.x,h.y,25);if(Math.hypot(player.x-h.x,player.y-h.y)<28){h.got=true;collected++;$('#missionText').textContent=`Corações encontrados: ${collected}/3`,$('#topHearts').textContent=`♥ ${collected}/3`,$('#bar').style.width=(collected/3*100)+'%';$('#diary').textContent=['Primeiro coração encontrado! Continue.','Mais um! Está quase chegando à surpresa.','Todos os corações encontrados! A passagem está liberada.'][collected-1];if(collected===3){setTimeout(()=>screen('quiz'),800)}}}});
+ ctx.save();ctx.shadowColor='#ff3157';ctx.shadowBlur=18;ctx.fillStyle='#ff7890';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#270b16';ctx.beginPath();ctx.arc(player.x-4,player.y-2,2,0,7);ctx.arc(player.x+4,player.y-2,2,0,7);ctx.fill();ctx.restore();
+ ctx.fillStyle='#d9a8b7';ctx.font='13px system-ui';ctx.fillText('ENCONTRE OS CORAÇÕES',28,42);
+ if($('#game').classList.contains('active'))raf=requestAnimationFrame(loop)}
+window.addEventListener('keydown',e=>{const m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key]){keys[m[e.key]]=true;e.preventDefault()}});
+window.addEventListener('keyup',e=>{const m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=false});
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[d]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[d]=false))});
+document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>screen('reveal'));
+$('#showProposal').onclick=()=>screen('proposal');
+const no=$('#noBtn');
+function moveNo(){const pad=18,w=no.offsetWidth,h=no.offsetHeight;const x=pad+Math.random()*(window.innerWidth-w-pad*2);const y=pad+Math.random()*(window.innerHeight-h-pad*2);no.style.position='fixed';no.style.left=x+'px';no.style.top=y+'px';no.style.zIndex=1000}
+no.addEventListener('pointerenter',moveNo);no.addEventListener('pointerdown',e=>{e.preventDefault();moveNo()});no.addEventListener('click',e=>{e.preventDefault();moveNo()});
+$('#yesBtn').onclick=()=>{screen('accepted');for(let i=0;i<55;i++)setTimeout(confetti,i*45)};
+function confetti(){const el=document.createElement('span');el.textContent=Math.random()>.5?'♥':'✦';el.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:-25px;color:${Math.random()>.5?'#ff3157':'#ff9aaa'};font-size:${14+Math.random()*24}px;pointer-events:none;z-index:2000;transition:transform 3s linear,opacity 3s`;document.body.appendChild(el);requestAnimationFrame(()=>{el.style.transform=`translateY(${innerHeight+60}px) rotate(${Math.random()*500}deg)`;el.style.opacity='0'});setTimeout(()=>el.remove(),3200)}
+</script>
+</body>
+</html>
